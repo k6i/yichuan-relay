@@ -1,12 +1,12 @@
-# Relay workflow (RELAY.md §2, D53).
+# Relay workflow (OPERATIONS.md §2, D53).
 #
 # The relay is passive: it only runs when the APP dispatches this workflow.
 # The complete task manifest travels in one string input; adding a manifest
 # field never requires editing this file.
 #
-# `timeout-minutes: 350` is job-level on purpose: RELAY.md §2 sketches it at the
-# top of the file, but GitHub Actions only accepts it under a job (a top-level
-# key makes the workflow invalid). 350 min leaves margin under the 6 h limit.
+# `timeout-minutes: 350` is job-level on purpose: GitHub Actions only accepts it
+# under a job (a top-level key makes the workflow invalid). 350 min leaves
+# margin under the 6 h limit.
 name: yic
 # A small correlation key, not the manifest: run titles are public.
 run-name: yic ${{ inputs.txn }}

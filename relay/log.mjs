@@ -2,7 +2,8 @@
  * Restricted logging (OPERATIONS.md §8, DESIGN.md §7.3).
  *
  * Actions logs are public when the relay repo is public, so stdout may only
- * carry: task id, kind, byte counts, elapsed time and the error class.
+ * carry: task id, kind, event name, byte counts, elapsed time, error class and
+ * (for od_error diagnostics) a numeric HTTP status.
  * Everything else — paths, URLs, commit messages, credentials and even sealed
  * blobs — must never reach the log.
  *
@@ -10,12 +11,12 @@
  * which only the APP downloads.
  *
  * This module also owns the relay's own error type and the classifier that maps
- * an arbitrary failure (usually a git stderr) onto OPERATIONS.md §7's nine classes.
+ * an arbitrary failure (usually a git stderr) onto OPERATIONS.md §7's classes.
  */
 
 import { RELAY_VERSION } from './version.mjs'
 
-/** The nine OPERATIONS.md §7 classes a relay may report (app/src/core/types.ts). */
+/** The OPERATIONS.md §7 classes a relay may report (app/src/core/types.ts). */
 export const RELAY_ERROR_CLASSES = Object.freeze([
   'auth',
   'target_not_found',
@@ -25,7 +26,8 @@ export const RELAY_ERROR_CLASSES = Object.freeze([
   'unsupported_schema',
   'unsupported_kind',
   'timeout',
-  'internal'
+  'internal',
+  'network'
 ])
 
 /** stdout events. Adding a name here changes what Actions logs may show. */
@@ -35,7 +37,7 @@ const TXN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 const KIND_RE = /^[a-z][a-z0-9_-]*$/
 
 /**
- * A relay failure carrying one of the nine classes.
+ * A relay failure carrying one of the relay classes.
  * `detail`/`stderr` are for the result package, never for stdout.
  */
 export class RelayError extends Error {
@@ -89,7 +91,7 @@ export function errorText(error) {
 }
 
 /**
- * Map any thrown value onto one of the nine relay classes (OPERATIONS.md §7).
+ * Map any thrown value onto one of the relay classes (OPERATIONS.md §7).
  * `RelayError.errorClass` wins; otherwise git/Graph stderr is pattern matched.
  */
 export function classifyError(error) {

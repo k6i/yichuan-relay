@@ -10,7 +10,7 @@
  *    header values before it can reach a log or a result package.
  *
  * The wrapper is intentionally dumb: callers decide depth, refspecs and
- * leases. That keeps the four kind implementations readable.
+ * leases. That keeps the kind implementations readable.
  */
 
 import { execFile } from 'node:child_process'
@@ -265,7 +265,10 @@ export async function hasStagedChanges(cwd) {
 }
 
 export async function addAll(cwd) {
-  await exec(['add', '-A', '--', '.'], { cwd })
+  // D113: a publish directory's own .gitignore file is just another file to
+  // publish — it must not filter the snapshot. Force-add so ignored paths are
+  // staged too; deletions are still recorded by -A.
+  await exec(['add', '-A', '-f', '--', '.'], { cwd })
 }
 
 export async function checkoutOrphan(cwd, branch) {

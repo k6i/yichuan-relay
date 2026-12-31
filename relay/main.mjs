@@ -7,9 +7,9 @@
  *
  *  1. parses/validates YIC_TASK and rejects unknown schema/kind explicitly,
  *  2. unpacks the uplink task package when there is one (hash + inner manifest),
- *  3. dispatches to one of the five kinds,
+ *  3. dispatches to one of the six kinds,
  *  4. writes one downlink result package (`status.json` + `log.txt` + payload),
- *  5. keeps stdout restricted to txn/kind/bytes/elapsed/error_class.
+ *  5. keeps stdout restricted to txn/kind/event/bytes/elapsed/error_class/status.
  *
  * OD direction rule (D36/D60): uplink kinds never write OD (success or
  * failure); downlink kinds write exactly one result package, including their
